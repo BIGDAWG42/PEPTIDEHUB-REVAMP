@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String
+  peptides    Peptide[]
+
+  @@map("categories")
+}
+
+model Peptide {
+  id                   String     @id @default(uuid())
+  name                 String
+  commonNames          String[]   @map("common_names")
+  aliases              String[]
+  description          String
+  mechanismOfAction    String     @map("mechanism_of_action")
+  researchStatus       String     @map("research_status")
+  halfLife             String     @map("half_life")
+  molecularWeight      String     @map("molecular_weight")
+  casNumber            String     @map("cas_number")
+  storageInformation   String     @map("storage_information")
+  stabilityInformation String     @map("stability_information")
+  researchCategory     String     @map("research_category")
+  safetyInformation    String     @map("safety_information")
+  createdAt            DateTime   @default(now()) @map("created_at")
+  
+  categoryId           String?    @map("category_id")
+  category             Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  studies              Study[]
+
+  @@map("peptides")
+}
+
+model Study {
+  id              String   @id @default(uuid())
+  peptideId       String   @map("peptide_id")
+  peptide         Peptide  @relation(fields: [peptideId], references: [id], onDelete: Cascade)
+  title           String
+  authors         String
+  publicationYear Int      @map("publication_year")
+  studyType       String   @map("study_type")
+  summary         String
+  pubmedId        String   @map("pubmed_id")
+  referenceUrl    String   @map("reference_url")
+
+  @@map("studies")
+}
